@@ -175,7 +175,7 @@ class Plugin implements PluginInterface, EventSubscriberInterface {
 		$phpScoperPath = $this->getBinPath('humbug/php-scoper', 'php-scoper');
 
 		$composerJson->scripts->{$scriptName} = [
-			$phpScoperPath . ' add-prefix --output-dir="' . $destination . '" --force --config="' . $phpScoperConfig . '"',
+			$phpScoperPath . ' scope --output-dir="' . $destination . '" --force --config="' . $phpScoperConfig . '"',
 			'composer dump-autoload --working-dir="' . $destination . '" --optimize',
 			'php "' . $postInstallPath . '"',
 		];
@@ -252,8 +252,8 @@ class Plugin implements PluginInterface, EventSubscriberInterface {
 
 		file_put_contents( $this->path( $path, 'aviary.config.php' ), '<?php return ' . var_export( $config, true ) . ';' );
 
-		// PHP-Scoper 0.19 keeps output paths relative to the config file's directory, so a config above source/ would nest
-		// the output under destination/source/. Load the config from inside source/ so both 0.18 and 0.19 write to destination/.
+		// PHP-Scoper keeps output paths relative to the config file's directory, so a config above source/ would nest
+		// the output under destination/source/. Load the config from inside source/ so it writes to destination/.
 		$entry_path = $this->path( $source, 'scoper.inc.php' );
 
 		file_put_contents( $entry_path, '<?php return require ' . var_export( $final_path, true ) . ';' );

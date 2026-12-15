@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Kestrel\Aviary\Tests\Patcher;
 
+use Humbug\PhpScoper\Configuration\SymbolsConfiguration;
+use Humbug\PhpScoper\Patcher\ScopingContext;
+use Humbug\PhpScoper\Symbol\Reflector\ConfigurationSymbolReflector;
+use Humbug\PhpScoper\Symbol\Reflector\InternalSymbolReflector;
 use Kestrel\Aviary\Patcher\DocblockPatcher;
+use PhpParser\PhpVersion;
+use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -21,9 +27,25 @@ class DocblockPatcherTest extends TestCase
 			'exclude-constants' => [],
 		];
 
-		$result = (new DocblockPatcher($config))($filePath, 'Scoped', $contents);
+		$result = (new DocblockPatcher($config))($filePath, 'Scoped', $contents, self::scoping_context());
 
 		self::assertSame($expected, $result);
+	}
+
+	/**
+	 * The patcher ignores the context, but the Patcher interface requires one. ScopingContext is final, so it is built rather than mocked.
+	 */
+	private static function scoping_context(): ScopingContext
+	{
+		$symbols = SymbolsConfiguration::create();
+
+		return new ScopingContext(
+			PhpVersion::getHostVersion(),
+			true,
+			$symbols,
+			new ConfigurationSymbolReflector(InternalSymbolReflector::createEmpty(), $symbols),
+			new NullLogger(),
+		);
 	}
 
 	public static function provideFiles(): iterable
