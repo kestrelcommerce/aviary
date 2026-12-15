@@ -3,21 +3,27 @@
 namespace Kestrel\Aviary\Patcher;
 
 use Humbug\PhpScoper\Patcher\Patcher;
+use Humbug\PhpScoper\Patcher\ScopingContext;
 use Humbug\PhpScoper\Symbol\Reflector;
+use Humbug\PhpScoper\Symbol\Reflector\InternalSymbolReflector;
 
 /**
  * Custom patcher for PHP Scoper to prefix class names in docblocks.
  */
 final class DocblockPatcher implements Patcher
 {
-	protected Reflector $reflector;
+	// Plugins symlink this directory but install PHP-Scoper from their own lock, so this must run on 0.18 and 0.19 until
+	// every plugin and mirror consumer is on 0.19. 0.19 renamed Reflector and added the $context argument.
+	protected Reflector|InternalSymbolReflector $reflector;
 
 	public function __construct(protected array $config)
 	{
-		$this->reflector = Reflector::createWithPhpStormStubs();
+		$this->reflector = class_exists(InternalSymbolReflector::class)
+			? InternalSymbolReflector::createWithPhpStormStubs()
+			: Reflector::createWithPhpStormStubs();
 	}
 
-	public function __invoke(string $filePath, string $prefix, string $contents): string
+	public function __invoke(string $filePath, string $prefix, string $contents, ?ScopingContext $context = null): string
 	{
 		// Pattern for @param, @return, @var, @see, and @throws annotations
 		$pattern1 = '/@(?:param|return|var|throws|see|mixin)\s+\\\\([a-zA-Z_][\w\\\\]*)/';
